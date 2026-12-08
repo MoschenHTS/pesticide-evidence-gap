@@ -9,10 +9,10 @@ authors:
     affiliation: Toxinology Laboratory, Center for Molecular Biotechnology, University of Brasília (UnB), Brasília, DF, Brazil
 license: MIT
 repository-code: https://github.com/MoschenHTS/pesticide-evidence-gap
-version: 1.0.0
-date-released: 2026-11-22
+version: 1.0.1
+date-released: 2026-12-07
 identifiers:
   - type: doi
-    value: "10.5281/zenodo.24433185"
-    description: "Zenodo archive of version 1.0.0"
+    value: "10.5281/zenodo.24433184"
+    description: "Zenodo archive, all versions"
 doi: "10.5281/zenodo.24433184"

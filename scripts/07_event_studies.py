@@ -9,6 +9,9 @@ Calibration: 200 placebo runs (random never-exited ingredients, random exit year
 Design 2, EU review timing: ingredients not renewed at their scheduled expiry (treated) against old ingredients renewed within one year
 of the same date (controls); calibration by 300 label permutations.
 
+Further analyses of the stacked design: exits not listed under the treaties with papers classed by funder in place of author location
+(OpenAlex funders matched by DOI), and the same exits split by whether the EU non-renewal act cites hazard more often than market reasons.
+
 Writes results/event_studies.json.
 """
 
@@ -19,6 +22,7 @@ import pandas as pd
 
 from pesticide_evidence import geography
 from pesticide_evidence.config import CFG, path, treaty_ingredients
+from pesticide_evidence.funders import classify_funder
 from pesticide_evidence.names import to_canonical
 from pesticide_evidence.registers import load_eu, year_of
 from pesticide_evidence.stats import pct_change, ppml_cov
@@ -338,9 +342,66 @@ def review_timing(inp):
     )
 
 
+def stacked_effect(inp, selection, first, second):
+    """Joint stacked-design effect of exits on two paper panels, as percent changes with 95% intervals."""
+    LN = build_stack(inp, selection, inp.controls, first)
+    LS = build_stack(inp, selection, inp.controls, second)
+    r = joint_effect(LN, LS)
+
+    def ci(b, se):
+        """Percent-change interval for a log-scale estimate."""
+        return [pct_change(b - 1.96 * se), pct_change(b + 1.96 * se)]
+
+    return dict(events=len(selection), nT=int(LN[LN.treated].ai.nunique()), first=pct_change(r["bN"]), first_ci=ci(r["bN"], r["seN"]), second=pct_change(r["bS"]), second_ci=ci(r["bS"], r["seS"]), diff_z=r["d"] / r["sed"])
+
+
+def funder_design(inp):
+    """Stacked design for exits not listed under the treaties with papers classed by funder, and the overlap of funder and author location."""
+    found = json.load(open(path("interim", "openalex", "corpus_funders.json")))["by_doi"]
+    corpus = pd.read_parquet(path("interim", "corpus", "core_corpus.parquet"))
+    aff = pd.read_parquet(path("interim", "corpus", "affiliations_countries.parquet"))
+    d = corpus[corpus.selected][["pmid", "year", "compounds", "doi"]].merge(aff[["pmid", "c_main"]], on="pmid", how="left")
+    d["key"] = d.doi.fillna("").str.replace("https://doi.org/", "", regex=False).str.lower()
+    d["matched"] = d.key.isin(found)
+    classes = d.key.map(lambda k: {classify_funder(name) for _, name in found.get(k, [])})
+    d["fN"] = classes.map(lambda c: "N" in c)
+    d["fS"] = classes.map(lambda c: "S" in c)
+    d["listed"] = classes.map(bool)
+    d["author"] = np.where(d.c_main.isna(), "unk", np.where(d.c_main.isin(geography.NORTH_AUTHORS), "North", "South"))
+    north_funded, south_funded = d[d.fN & ~d.fS], d[d.fS & ~d.fN]
+
+    def panel(x):
+        """Papers per ingredient and year for a subset of the selected corpus."""
+        e = x.assign(_a=x.compounds.replace("", np.nan).str.split(";")).explode("_a").dropna(subset=["_a"])
+        return e.groupby(["_a", "year"]).pmid.nunique().unstack(fill_value=0).reindex(columns=YEARS, fill_value=0)
+
+    selection = {a: c for a, c in inp.exits_in_window().items() if a not in TREATY}
+    return dict(
+        papers=len(d),
+        matched=int(d.matched.sum()),
+        share_listed_funder=float(d.listed.mean()),
+        north_funded_papers=len(north_funded),
+        south_funded_papers=len(south_funded),
+        north_funded_with_north_author=float((north_funded.author == "North").mean()),
+        south_funded_with_south_author=float((south_funded.author == "South").mean()),
+        not_treaty_north_vs_south_funded=stacked_effect(inp, selection, panel(north_funded), panel(south_funded)),
+    )
+
+
+def hazard_split(inp):
+    """Stacked design for exits not listed under the treaties, split by whether the EU non-renewal act cites hazard more often than market reasons."""
+    scan = pd.read_csv(path("processed", "eu_act_text_scan.csv"))
+    acts = scan[scan.nonren.astype(str) == "True"].groupby("ai")[["market", "hazard"]].sum()
+    selection = {a: c for a, c in inp.exits_in_window().items() if a not in TREATY}
+    hazard = {a: c for a, c in selection.items() if a in acts.index and acts.loc[a, "hazard"] > acts.loc[a, "market"]}
+    no_act = {a: c for a, c in selection.items() if a not in acts.index}
+    north, south = inp.author_panels["North"], inp.author_panels["South"]
+    return {"EU act cites hazard": stacked_effect(inp, hazard, north, south), "no EU non-renewal act": stacked_effect(inp, no_act, north, south)}
+
+
 if __name__ == "__main__":
     inputs = Inputs()
-    result = {"stacked": stacked_calibration(inputs), "review_timing": review_timing(inputs), "event_time": event_time(inputs), "balance": balance(inputs)}
+    result = {"stacked": stacked_calibration(inputs), "review_timing": review_timing(inputs), "event_time": event_time(inputs), "balance": balance(inputs), "funder_design": funder_design(inputs), "hazard_split": hazard_split(inputs)}
     out = path("results", "event_studies.json")
     out.parent.mkdir(parents=True, exist_ok=True)
     json.dump(result, open(out, "w"), indent=1)

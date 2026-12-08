@@ -34,8 +34,9 @@ One row per canonical active ingredient (446 ingredients with reported use in th
 | `corpus/panel_ingredient_year.parquet` | Selected papers per ingredient and year |
 | `corpus/affiliations_raw.parquet`, `affiliations_countries.parquet` | First- and last-author affiliation text; parsed author country |
 | `corpus/first_record.json` | Year of the first PubMed record per ingredient |
-| `pubmed/name_counts.json`, `cas_registry_counts.json`, `window_counts.json`, `human_evidence_counts.json` | PubMed counts by name, CAS registry number, five-year window, evidence type |
-| `openalex/chinese_counts.json`, `funder_counts.json` | OpenAlex Chinese-language counts and counts by funder |
+| `pubmed/name_counts.json`, `cas_registry_counts.json`, `window_counts.json`, `use_window_counts.json`, `ecotox_counts.json`, `human_evidence_counts.json` | PubMed counts by name, CAS registry number, five-year window, years of the use data, ecotoxicology terms, evidence type |
+| `openalex/chinese_counts.json`, `funder_counts.json`, `funded_counts.json` | OpenAlex Chinese-language counts, counts by funder and counts of works with a listed funder |
+| `openalex/corpus_funders.json` | Funders listed in OpenAlex for each selected event-study paper, keyed by DOI |
 | `crosscheck/independent_register_table.csv` | Independently compiled register table used for the cross-check |
 
 ## results

@@ -42,6 +42,9 @@ def build(N, E):
         ("pubmed_tox_only", "PubMed toxicity only"),
         ("all_topics_combined", "All topics (PubMed + Chinese)"),
         ("cas_registry_pubmed", "PubMed CAS-registry (name-independent)"),
+        ("ecotoxicology_pubmed", "PubMed ecotoxicology records"),
+        ("use_years_pubmed_tox", "PubMed toxicity, 2016-2020 only (years of the use data)"),
+        ("openalex_all_works", "All OpenAlex toxicity works"),
     ):
         rows.append(f"| {label} | {ratio(h[key]['absent'])} | {ratio(h[key]['lapsed'])} | {ratio(h[key]['withdrawn'])} |")
     median = ", ".join(f"{k} {v:g}" for k, v in N["raw_median_papers"].items())
@@ -234,6 +237,30 @@ def build(N, E):
         "Event time (stacked design, exits not listed under the treaties; change in papers relative to the year before exit)",
         *[f"- {who}: " + "; ".join(f"{k} {v['pct']:.1f}% ({v['lo']:.1f}, {v['hi']:.1f})" for k, v in et[who].items()) for who in ("North", "South")],
     )
+
+    def effect(v, first, second):
+        """One stacked-design result as ledger text."""
+        return (
+            f"nT={v['nT']}; {first} {v['first']:.1f}% ({v['first_ci'][0]:.1f}, {v['first_ci'][1]:.1f}), "
+            f"{second} {v['second']:.1f}% ({v['second_ci'][0]:.1f}, {v['second_ci'][1]:.1f}); difference z={v['diff_z']:.2f}"
+        )
+
+    if "hazard_split" in E:
+        section(
+            L,
+            "Stacked design, exits not listed under the treaties, split by the EU non-renewal act (North and South authors)",
+            *[f"- {k}: " + effect(v, "North", "South") for k, v in E["hazard_split"].items()],
+        )
+    if "funder_design" in E:
+        fd = E["funder_design"]
+        section(
+            L,
+            "Funders of the event-study corpus (OpenAlex, matched by DOI)",
+            f"{fd['matched']} of {fd['papers']} selected papers matched; {fd['share_listed_funder'] * 100:.0f}% list a funder; "
+            f"Northern-funded papers with a Northern-based main author {fd['north_funded_with_north_author'] * 100:.0f}% (n={fd['north_funded_papers']}); "
+            f"Southern-funded papers with a Southern-based main author {fd['south_funded_with_south_author'] * 100:.0f}% (n={fd['south_funded_papers']})",
+            "- Stacked design, exits not listed under the treaties, papers classed by funder: " + effect(fd["not_treaty_north_vs_south_funded"], "Northern-funded", "Southern-funded"),
+        )
 
     if "sensitivity" in N:
         section(

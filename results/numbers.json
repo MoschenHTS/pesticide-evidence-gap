@@ -78,6 +78,60 @@
     0.36332
    ],
    "elasticity_south_use": 0.39416
+  },
+  "ecotoxicology_pubmed": {
+   "withdrawn": [
+    0.37928,
+    0.20953,
+    0.68655
+   ],
+   "lapsed": [
+    0.46363,
+    0.26137,
+    0.82241
+   ],
+   "absent": [
+    0.1851,
+    0.10303,
+    0.33253
+   ],
+   "elasticity_south_use": 0.31173
+  },
+  "use_years_pubmed_tox": {
+   "withdrawn": [
+    0.5407,
+    0.30113,
+    0.97089
+   ],
+   "lapsed": [
+    0.5136,
+    0.2957,
+    0.89207
+   ],
+   "absent": [
+    0.20799,
+    0.12245,
+    0.3533
+   ],
+   "elasticity_south_use": 0.37485
+  },
+  "openalex_all_works": {
+   "withdrawn": [
+    0.56252,
+    0.34363,
+    0.92085
+   ],
+   "lapsed": [
+    0.48804,
+    0.31974,
+    0.74493
+   ],
+   "absent": [
+    0.24731,
+    0.15788,
+    0.38739
+   ],
+   "elasticity_south_use": 0.40261
   }
  },
  "raw_median_papers": {

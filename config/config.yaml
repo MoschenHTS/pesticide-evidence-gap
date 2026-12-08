@@ -10,6 +10,7 @@ sample:
   years: [2005, 2025]          # literature window
 
 windows: [[2005, 2009], [2010, 2014], [2015, 2019], [2020, 2025]]
+use_window: [2016, 2020]
 
 # Global North for use and author classification (atlas country names / World Bank author-country names)
 north_use_countries: [Australia, Austria, Belgium, Bulgaria, Canada, Croatia, Cyprus, Czechia, Denmark, Estonia, Finland, France, Germany, Greece, Hungary, Iceland, Ireland, Israel, Italy, Japan, "Korea (the Republic of)", Latvia, Lithuania, Luxembourg, Malta, Netherlands, New Zealand, Norway, Poland, Portugal, Romania, Slovakia, Slovenia, Spain, Sweden, Switzerland, United Kingdom, "United States of America"]

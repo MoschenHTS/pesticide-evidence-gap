@@ -216,5 +216,61 @@
   },
   "n_treated_units": 51,
   "n_control_units": 127
+ },
+ "funder_design": {
+  "papers": 22956,
+  "matched": 22183,
+  "share_listed_funder": 0.7099668931869664,
+  "north_funded_papers": 5372,
+  "south_funded_papers": 6429,
+  "north_funded_with_north_author": 0.9089724497393894,
+  "south_funded_with_south_author": 0.9578472546274692,
+  "not_treaty_north_vs_south_funded": {
+   "events": 79,
+   "nT": 51,
+   "first": -29.637120115879377,
+   "first_ci": [
+    -41.97990063430069,
+    -14.668624843581156
+   ],
+   "second": -0.34747713703332517,
+   "second_ci": [
+    -20.604138270848292,
+    25.077366712525716
+   ],
+   "diff_z": -3.213420430866123
+  }
+ },
+ "hazard_split": {
+  "EU act cites hazard": {
+   "events": 23,
+   "nT": 17,
+   "first": -18.496646479852895,
+   "first_ci": [
+    -32.213059669725695,
+    -2.004772561428936
+   ],
+   "second": 4.0340219952916145,
+   "second_ci": [
+    -24.728634241376323,
+    43.78744989460807
+   ],
+   "diff_z": -1.7760007918763812
+  },
+  "no EU non-renewal act": {
+   "events": 56,
+   "nT": 34,
+   "first": -24.549602062739297,
+   "first_ci": [
+    -35.56334559690269,
+    -11.653350074963576
+   ],
+   "second": 17.052842651158116,
+   "second_ci": [
+    -7.847391015498973,
+    48.68128123232181
+   ],
+   "diff_z": -5.062498837851731
+  }
  }
 }

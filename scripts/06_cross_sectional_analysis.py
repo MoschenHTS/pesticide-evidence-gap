@@ -38,17 +38,25 @@ def load_counts(table, sample):
     """Attach the cached literature counts that are not part of the ingredient table."""
     cas = json.load(open(path("interim", "pubmed", "cas_registry_counts.json")))
     sample["rn"] = [float((cas.get(a) or {}).get("rn", np.nan)) for a in sample.index]
+    for column, file in (("eco", "pubmed/ecotox_counts.json"), ("w_use", "pubmed/use_window_counts.json")):
+        counts = json.load(open(path("interim", *file.split("/"))))
+        sample[column] = [float(counts.get(a) or 0) for a in sample.index]
+    funder_n = json.load(open(path("interim", "openalex", "funder_counts.json")))
+    sample["oa_all"] = [float(funder_n[a]["n"]) if a in funder_n else np.nan for a in sample.index]
     return sample
 
 
 def headline(sample):
-    """Sample sizes and the group ratios under the primary outcome, PubMed only, all topics and the CAS registry count."""
+    """Sample sizes and the group ratios under the primary outcome, PubMed only, all topics, the CAS registry count, ecotoxicology records, the years of the use data and all OpenAlex works."""
     out = {"sample": {"n": len(sample), **sample.grp4.value_counts().to_dict()}, "headline": {}}
     for label, outcome in (
         ("combined_tox_pubmed_plus_zh", "en_zh_tox"),
         ("pubmed_tox_only", "pm_tox"),
         ("all_topics_combined", "en_zh_all"),
         ("cas_registry_pubmed", "rn"),
+        ("ecotoxicology_pubmed", "eco"),
+        ("use_years_pubmed_tox", "w_use"),
+        ("openalex_all_works", "oa_all"),
     ):
         r, e = ratios(sample, outcome)
         out["headline"][label] = {**r, "elasticity_south_use": e}

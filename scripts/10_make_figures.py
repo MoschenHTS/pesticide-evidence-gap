@@ -275,7 +275,7 @@ def figure4():
     """Figure 4: ratios by outcome definition and period, and by missing register."""
     h, w, r = NUMBERS["headline"], NUMBERS["windows"], NUMBERS["registers"]
     joint = r["joint_EU_US_CA"]
-    fig, (ax, bx) = plt.subplots(1, 2, figsize=(COL2, 4.2), gridspec_kw={"width_ratios": [1.15, 1], "wspace": 0.72})
+    fig, (ax, bx) = plt.subplots(1, 2, figsize=(COL2, 5.0), gridspec_kw={"width_ratios": [1.15, 1], "wspace": 0.72})
 
     def three(ys, rows):
         """Draw the three-group rows on the left panel."""
@@ -291,10 +291,12 @@ def figure4():
                     ("PubMed only", h["pubmed_tox_only"]),
                     ("All topics", h["all_topics_combined"]),
                     ("CAS-registry search", h["cas_registry_pubmed"]),
+                    ("Ecotoxicology", h["ecotoxicology_pubmed"]),
+                    ("All OpenAlex works", h["openalex_all_works"]),
                 ],
                 three,
             ),
-            ("Period", [("2005–2009", w["2005-09"]), ("2010–2014", w["2010-14"]), ("2015–2019", w["2015-19"]), ("2020–2025", w["2020-25"])], three),
+            ("Period", [("2005–2009", w["2005-09"]), ("2010–2014", w["2010-14"]), ("2015–2019", w["2015-19"]), ("2020–2025", w["2020-25"]), ("2016–2020", h["use_years_pubmed_tox"])], three),
         ],
     )
     ratio_axis(ax)

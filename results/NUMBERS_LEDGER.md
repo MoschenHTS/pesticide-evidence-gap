@@ -10,6 +10,9 @@ n = 295: authorized 228, withdrawn 16, lapsed 19, absent 32; model: Poisson pseu
 | PubMed toxicity only | 0.20 (0.12-0.34) | 0.54 (0.32-0.92) | 0.60 (0.35-1.04) |
 | All topics (PubMed + Chinese) | 0.27 (0.17-0.42) | 0.57 (0.36-0.88) | 0.77 (0.49-1.22) |
 | PubMed CAS-registry (name-independent) | 0.20 (0.11-0.36) | 0.53 (0.31-0.89) | 0.76 (0.43-1.35) |
+| PubMed ecotoxicology records | 0.19 (0.10-0.33) | 0.46 (0.26-0.82) | 0.38 (0.21-0.69) |
+| PubMed toxicity, 2016-2020 only (years of the use data) | 0.21 (0.12-0.35) | 0.51 (0.30-0.89) | 0.54 (0.30-0.97) |
+| All OpenAlex toxicity works | 0.25 (0.16-0.39) | 0.49 (0.32-0.74) | 0.56 (0.34-0.92) |
 
 Elasticity of papers to Southern use (primary): 0.38629. Raw median papers: absent from Northern registers 27, authorized 49, lapsed: other reason 45, withdrawn: hazard/treaty 101.5
 
@@ -101,6 +104,14 @@ Sub-Saharan Africa: 15 of 48 countries in atlas, 58.2 kt = 2.4% of atlas mass; F
 ## Event time (stacked design, exits not listed under the treaties; change in papers relative to the year before exit)
 - North: -5 to -4 -2.7% (-29.5, 34.1); -3 to -2 6.1% (-9.0, 23.6); 0 -7.1% (-22.2, 11.0); 1 to 2 -12.5% (-25.5, 2.8); 3 to 5 -28.7% (-40.3, -14.8)
 - South: -5 to -4 23.9% (-8.3, 67.4); -3 to -2 11.9% (-15.9, 49.0); 0 4.5% (-14.3, 27.5); 1 to 2 17.8% (-5.6, 47.0); 3 to 5 26.2% (-4.6, 67.0)
+
+## Stacked design, exits not listed under the treaties, split by the EU non-renewal act (North and South authors)
+- EU act cites hazard: nT=17; North -18.5% (-32.2, -2.0), South 4.0% (-24.7, 43.8); difference z=-1.78
+- no EU non-renewal act: nT=34; North -24.5% (-35.6, -11.7), South 17.1% (-7.8, 48.7); difference z=-5.06
+
+## Funders of the event-study corpus (OpenAlex, matched by DOI)
+22183 of 22956 selected papers matched; 71% list a funder; Northern-funded papers with a Northern-based main author 91% (n=5372); Southern-funded papers with a Southern-based main author 96% (n=6429)
+- Stacked design, exits not listed under the treaties, papers classed by funder: nT=51; Northern-funded -29.6% (-42.0, -14.7), Southern-funded -0.3% (-20.6, 25.1); difference z=-3.21
 
 ## Sensitivity analyses of the primary result (absent ratio)
 - baseline: n=295; absent 0.22 (0.13-0.35); lapsed 0.54; withdrawn 0.60

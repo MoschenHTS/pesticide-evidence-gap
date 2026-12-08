@@ -7,10 +7,13 @@ Steps and outputs (data/interim):
     name_counts      pubmed/name_counts.json             PubMed papers mentioning the ingredient, with and without toxicity terms, 2005-2025
     cas_counts       pubmed/cas_registry_counts.json     PubMed papers indexed with the ingredient's CAS registry number
     window_counts    pubmed/window_counts.json           toxicity papers in the five-year windows
+    use_window_counts pubmed/use_window_counts.json      toxicity papers in the years of the use data
+    ecotox_counts    pubmed/ecotox_counts.json           toxicity papers that also match ecotoxicology terms
     human_counts     pubmed/human_evidence_counts.json   human, epidemiology, poisoning and rodent toxicity papers
     chinese_counts   openalex/chinese_counts.json        OpenAlex Chinese-language papers, with and without toxicity terms
     funder_counts    openalex/funder_counts.json         OpenAlex toxicity papers by funder
     funded_counts    openalex/funded_counts.json         OpenAlex toxicity papers with at least one listed funder
+    corpus_funders   openalex/corpus_funders.json        funders listed in OpenAlex for each selected event-study paper, by DOI
 
 Keys are read from the environment: OPENALEX_API_KEY and OPENALEX_MAILTO.
 """
@@ -29,6 +32,7 @@ from pesticide_evidence.names import AMBIG, canonical, class_of_name
 EUTILS = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi"
 TOX_PUBMED = '(toxic*[tiab] OR toxicity[tiab] OR ecotox*[tiab] OR genotox*[tiab] OR cytotox*[tiab] OR "oxidative stress"[tiab] OR mortality[tiab] OR LC50[tiab])'
 TOX_OPENALEX = '(toxic OR toxicity OR ecotoxicity OR genotoxicity OR cytotoxicity OR "oxidative stress" OR mortality OR LC50)'
+ECOTOX = '(ecotox*[tiab] OR LC50[tiab] OR "median lethal"[tiab] OR fishes[mh] OR invertebrates[mh] OR birds[mh])'
 TOX_ZH = "(毒性 OR 毒理 OR 急性毒性 OR 毒害)"
 EPIDEMIOLOGY = '(epidemiolog*[tiab] OR cohort*[tiab] OR "case-control"[tiab] OR "cross-sectional"[tiab] OR biomonitor*[tiab] OR urinary[tiab])'
 POISONING = '(poisoning[tiab] OR intoxication[tiab] OR overdose[tiab] OR "self-poisoning"[tiab] OR suicide[tiab])'
@@ -146,6 +150,27 @@ def window_counts(limit=None):
             save_json(result, file)
 
 
+def use_window_counts(limit=None):
+    """PubMed toxicity records in the years covered by the use data."""
+    file = path("interim", "pubmed", "use_window_counts.json")
+    result = load_json(file)
+    lo, hi = CFG["use_window"]
+    for ai in query_ingredients(limit):
+        if ai not in result:
+            result[ai] = pubmed_count(f'"{ai}"[tiab] AND {TOX_PUBMED}', lo, hi)
+            save_json(result, file)
+
+
+def ecotox_counts(limit=None):
+    """PubMed toxicity records that also match ecotoxicology terms or aquatic and avian MeSH headings."""
+    file = path("interim", "pubmed", "ecotox_counts.json")
+    result = load_json(file)
+    for ai in query_ingredients(limit):
+        if ai not in result:
+            result[ai] = pubmed_count(f'"{ai}"[tiab] AND {TOX_PUBMED} AND {ECOTOX}')
+            save_json(result, file)
+
+
 def human_counts(limit=None):
     """PubMed records of human, epidemiology, poisoning and rodent toxicity evidence for each ingredient."""
     file = path("interim", "pubmed", "human_evidence_counts.json")
@@ -211,15 +236,41 @@ def funded_counts(limit=None):
         save_json(result, file)
 
 
+def corpus_funders(limit=None):
+    """Funders listed in OpenAlex for each selected paper of the event-study corpus, keyed by lower-case DOI."""
+    file = path("interim", "openalex", "corpus_funders.json")
+    result = load_json(file)
+    corpus = pd.read_parquet(path("interim", "corpus", "core_corpus.parquet"))
+    dois = corpus[corpus.selected].doi.dropna().str.replace("https://doi.org/", "", regex=False).str.lower()
+    todo = sorted(set(d for d in dois if d) - set(result.get("queried", [])))[:limit]
+    result.setdefault("by_doi", {})
+    result.setdefault("queried", [])
+    for i in range(0, len(todo), 50):
+        batch = todo[i : i + 50]
+        data = openalex_get({"filter": "doi:" + "|".join(batch), "per-page": 50, "select": "doi,funders"})
+        if data is None:
+            break
+        for w in data["results"]:
+            if w.get("doi"):
+                result["by_doi"][w["doi"].replace("https://doi.org/", "").lower()] = [(f["id"], f["display_name"]) for f in (w.get("funders") or [])]
+        result["queried"] += batch
+        if (i // 50) % 20 == 0:
+            save_json(result, file)
+    save_json(result, file)
+
+
 STEPS = {
     "first_record": first_record,
     "name_counts": name_counts,
     "cas_counts": cas_counts,
     "window_counts": window_counts,
+    "use_window_counts": use_window_counts,
+    "ecotox_counts": ecotox_counts,
     "human_counts": human_counts,
     "chinese_counts": chinese_counts,
     "funder_counts": funder_counts,
     "funded_counts": funded_counts,
+    "corpus_funders": corpus_funders,
 }
 
 if __name__ == "__main__":
